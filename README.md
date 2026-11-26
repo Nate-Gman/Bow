@@ -56,15 +56,15 @@ A `.venv` with both is already set up in this folder:
 | ATA / stroke | 0.864 m (34") / 0.521 m | 0.560 m / 0.470 m |
 | Peak draw / hold | 311 N (69.9 lbf) / 64 N @ 80% let-off | 534 N / 107 N |
 | Energy per draw | 100.3 J | ~155 J |
-| Torsion pack | 4x2 bars, d8 x L80 mm | 6x2 bars, d12 x L160 mm |
+| Torsion pack | 4x2 bars, d8 x L80 mm | 6x4 bars, d14.5 x L300 mm (1.19 L) |
 | Wind per draw | 2.0 deg | 1.0 deg |
-| Cycle cap | 6 (fatigue-rated) | 30 spec / trips at 22 (proof) |
-| Banked @ cap | 64.4 J | 476 J @ fatigue cap |
+| Cycle cap | 6 (fatigue-rated) | 30 -- held at 88% of proof |
+| Banked @ cap | 64.4 J | 3,474 J (109% of the 3200 J claim) |
 | Projectile | 27 g carbon arrow (417 gr) | 230 g Ti dart, W insert, 24% FOC |
-| Shot | 99.6 m/s, 134.0 J (eta 81%) | 71.1 m/s, 581 J (eta 92%) |
-| Recoil | 15 lbf peak -- handheld OK | 1,313 N sustained -- BRACE REQUIRED |
+| Shot | 99.6 m/s, 134.0 J (eta 81%) | 170.5 m/s, 3,342 J (eta 92%) |
+| Recoil | 15 lbf peak -- handheld OK | ~1.65 kN peak -- BRACE REQUIRED |
 | Grouping CEP | 1.3 / 4.9 cm @ 20/60 m | computed live |
-| String safety factor | 54.3x | 54x-class |
+| String safety factor | 54.3x | 31.6x |
 
 ## The honest verdicts
 
@@ -72,13 +72,16 @@ The model does not hide its own findings:
 
 - **The 1.5-3x handheld energy claim holds** at ~1.64x single-draw KE,
   inside the bars' fatigue rating. The concept is real.
-- **The braced "3200 J" claim is NOT reachable** in the envelope: it needs
-  ~1.5 L of maraging bar volume vs the 0.22 L pack. Torsion-bar energy
-  density (tau^2/4G) is the hard ceiling; the feasibility report prints
-  the shortfall instead of hiding it.
-- **The 30-cycle braced claim over-stresses the pack**: the proof trip
-  fires at cycle 22. The model trips, logs, and locks out -- it does not
-  quietly accept the brochure number.
+- **The braced "3200 J" claim IS reachable -- but only after balancing.**
+  The concept-art pack (12 x d12 x 160 mm, 0.22 L) could never get there:
+  torsion-bar energy density (tau^2/4G) is the hard ceiling. The
+  engineered 24-bar pack (6 modules x 4 bars, d14.5 x 300 mm, 1.19 L)
+  banks 109% of the claim at 88% of proof. The claim was met by sizing
+  the spring, not by relaxing the allowables.
+- **The 30-cycle cap is honestly life-limited**: 924 MPa sits above the
+  800 MPa fatigue rating, so bars live ~316k cycles (inspectable, inside
+  the 5k service interval). Drop to 5 modules -- 25 draws -- and the pack
+  is fully fatigue-rated. The trade is surfaced, not hidden.
 - **The "52.3 FT-LB" display reading** in the concept art is consistent
   with a ~70 J banked pack -- the model reproduces that class of number.
 
@@ -122,7 +125,7 @@ mechanical protections (shear pin, ratchet stop, damped de-cock).
 
 | File | Purpose |
 |------|---------|
-| `CB.py` | the entire digital twin (~4,300 lines, single file) |
+| `CB.py` | the entire digital twin (~4,330 lines, single file) |
 | `Infornmational.md` | the design spec this twin implements |
 | `goal.md` | the original task statement |
 | `Overview.md` | engineering overview -- what's modelled and how |

@@ -25,9 +25,10 @@ answer that with real physics instead of confidence.
 
 ## What the model is
 
-One Python file (~4,300 lines) containing:
+One Python file (~4,330 lines) containing:
 
-- a true-scale 3D model (18 parts, ~6,200 faces, pure-numpy software
+- a true-scale 3D model (18 parts, ~6,200 faces in the bow config and
+  ~12,900 with the balanced braced pack, pure-numpy software
   renderer) with draw/fire/de-cock animation, exploded/section/blueprint
   views and click-to-inspect spec cards;
 - the physics: parameterised cam draw cycle, torsion-bar accumulator with
@@ -40,7 +41,7 @@ One Python file (~4,300 lines) containing:
   power switch that degrades it to mechanical-only exactly as spec'd;
 - two configurations: the handheld CB-TA34 and the braced CB-TA34-B, one
   model per tab;
-- nine report modes, a 75-assertion selftest, and OBJ export.
+- nine report modes, a 78-assertion selftest, and OBJ export.
 
 ## What it found
 
@@ -49,11 +50,12 @@ The twin's job is to say the uncomfortable numbers out loud:
 - The core idea **works**: 6 dry draws + the fire draw gives 134 J against
   a single draw's 82 J -- ~1.64x, inside the spec's 1.5-3x claim and inside
   the bars' fatigue rating.
-- The launcher's **3200 J claim does not**: torsion-bar energy density is
-  the hard ceiling, and the pack is ~7x too small in volume. The model
-  caps the pack at its fatigue limit and prints the shortfall.
-- The **30-cycle claim over-stresses** the shipped bars: proof trip at
-  cycle 22.
+- The launcher's **3200 J claim is reachable -- but not with the art
+  pack.** Torsion-bar energy density is the hard ceiling: the concept
+  art's 0.22 L pack was ~7x too small. The model was used to *balance*
+  the design -- 24 bars at d14.5 x L300 (1.19 L) bank 109% of the claim
+  at 88% of proof -- and the life cost is printed honestly (924 MPa at
+  the cap, above the 800 MPa fatigue rating, ~316k bar life).
 - Safety design is load-bearing, not decoration: de-cock cancels a pending
   fire, the shear pin dumps the pack and stays tripped, and powering off
   the electronics demonstrably removes the sensor-derived protections.
@@ -72,7 +74,11 @@ The twin's job is to say the uncomfortable numbers out loud:
 
 ## Status
 
-Built and hardened over repeated review/optimize/failure-hunt passes. The
+Built and hardened over repeated review/optimize/failure-hunt passes,
+closing with a physics-driven pack redesign: the launcher's 3200 J claim
+was first reported as infeasible (the concept-art pack was ~7x undersized),
+then the model was used to balance the design -- 24 bars at d14.5 x L300
+meet the claim at 88% of proof, at an honestly-reported fatigue life. The
 interlock state machine, per-config geometry, gear-ratio physics, shear-pin
 behaviour, module degradation, electronics-off operation and every report
 path are covered by permanent selftest asserts. `--selftest` is green;

@@ -39,16 +39,18 @@ VERIFIED PERFORMANCE (from --selftest, computed live)
                 hysteresis/friction budget, not assumed
   RECOIL        free recoil 4.1 J, impulse 4.18 N.s, peak 65 N (15 lbf)
                 vs the 890 N (~200 lbf) handheld limit -- clears it;
-                braced dart (230 g, 581 J): sustained recoil 1,313 N exceeds
-                the limit, so the interlock demands the ground brace
+                braced dart (230 g, 3,339 J): recoil impulse ~40 N.s makes
+                the ground brace mandatory regardless of buffer tuning
   SAFETY        arrow-present interlock, over-stress lockout at proof shear
-                (braced: trips at cycle 22, before the claimed 30),
+                (braced balanced pack: 30 draws = 88% of proof, holds),
                 dry-fire guard, manual damped de-cock, shear-pin direction,
-                string safety factor 54x, CEP 1.3/4.5 cm at 20/60 m
+                string safety factor 54x, CEP 1.3/4.9 cm at 20/60 m
   VERDICT       the 1.5-3x handheld energy claim holds at ~1.6x (fatigue-rated);
-                the braced "3200 J" claim is NOT reachable within the envelope
-                (needs ~1.5 L of bar volume vs the 0.22 L pack) -- the model
-                reports this honestly.
+                the braced "3200 J" claim is MET by the balanced pack --
+                the original 0.22 L art-pack could not reach it; the
+                engineered 24-bar d14.5 x L300 pack (1.19 L) banks 109% of
+                claim at 88% of proof, with bar life ~316k reported honestly
+                (5 modules = 25 draws is fully fatigue-rated).
 
 --------------------------------------------------------------------------------
 CONFIGURATIONS (the two bows this twin covers; B toggles in the viewer)
@@ -56,17 +58,17 @@ CONFIGURATIONS (the two bows this twin covers; B toggles in the viewer)
   HANDHELD BOW (CB-TA34)          BRACED LAUNCHER (CB-TA34-B)
   field bow, unbraced             crewed rig on ground bipod + stock
   ATA 864 mm, riser 660 mm        ATA 560 mm, 1049 x 300 mm overall
-  2.15 kg barebow                 7.8 kg launcher (kit adds 5.65 kg)
+  2.15 kg barebow                 16.5 kg launcher (kit adds 5.65 kg)
   peak 311 N (70 lbf)             peak 534 N (120 lbf, adjustable)
   hold 62 N @ 80% let-off         hold 107 N @ 80% let-off
   stroke 521 mm / draw 711 mm     stroke 470 mm
-  4x2 bars d8 x L80 mm            6x2 bars d12 x L160 mm
+  4x2 bars d8 x L80 mm            6x4 bars d14.5 x L300 mm (1.19 L)
   2.0 deg wind per draw           1.0 deg wind per draw
-  1-6 dry draws (fatigue cap)     claims 30; trips at 22 (proof)
-  banks 64.4 J                    banks 476 J at fatigue cap
+  1-6 dry draws (fatigue cap)     30 draws -> 88% proof, holds
+  banks 64.4 J                    banks 3,474 J at cap (109% of claim)
   arrow: 27 g carbon, 417 gr      dart: 230 g Ti, W insert, 24% FOC
-  shot 99.6 m/s, 134 J (eta 81%)  shot 71.1 m/s, 581 J (eta 92%)
-  recoil 15 lbf -- handheld ok    recoil 1313 N sustained -- BRACE REQUIRED
+  shot 99.6 m/s, 134 J (eta 81%)  shot 170 m/s, 3,339 J (eta 92%)
+  recoil 15 lbf -- handheld ok    recoil ~1.65 kN peak -- BRACE REQUIRED
   full interlock suite            all interlocks + recoil/mode lock
 
 --------------------------------------------------------------------------------
@@ -124,9 +126,10 @@ WHAT IS ACTUALLY MODELLED (real physics, not flavour text)
   TORSION       Bar stiffness k = GJ/L; wind increments from the ratchet
                 spec (1 deg click x teeth-per-draw); banked energy 1/2 k th^2
                 summed across all bars; shear stress tau = Tc/J checked live
-                against the C300 fatigue and proof allowables.  The model
-                reports when the concept-art cycle count would over-stress
-                the bars (the 30-cycle braced claim does).
+                against the C300 fatigue and proof allowables.  The braced
+                pack was balanced against this same math: 24 x d14.5 x 300 mm
+                bars hold the 30-draw spec at 88% of proof -- the original
+                concept-art pack (12 x d12 x 160, 0.22 L) could not.
   LAUNCH        Arrow KE = eta x (limb energy + banked energy) where eta is
                 DERIVED: string free-span, cable take-up, and residual limb
                 motion give a moving-mass equivalent; hysteresis and
@@ -382,13 +385,22 @@ DIMS = {
 
     # ---- braced-launcher configuration ------------------------------------------
     "brc_tor_modules":    6,       # image-1: 4-6 parallel modules
-    "brc_tor_bar_d_m":    0.012,    # 12 mm braced bars
-    "brc_tor_bar_len_m":  0.160,   # 160 mm braced bars
+    # BALANCED PACK (v2): the concept-art 3200 J claim needs tau^2/4G of bar
+    # volume (~1.46 L at the 800 MPa fatigue rating); the original 0.22 L
+    # art-pack could never get there.  6 modules x 4 bars (2x2 per bay) at
+    # d14.5 x L300 gives 1.19 L: 30 draws x 1.0 deg lands at 924 MPa -- 88%
+    # of proof, no trip, ~316k bar life (and 5 modules = 25 draws is fully
+    # fatigue-rated).  The claim is met by sizing the spring, not by
+    # relaxing the allowables.
+    "brc_tor_bars_per_mod": 4,      # 2x2 grid per module bay
+    "brc_tor_bar_d_m":    0.0145,  # 14.5 mm braced bars
+    "brc_tor_bar_len_m":  0.300,   # 300 mm bars -- twist capacity needs L
     "brc_teeth_per_draw": 1,       # 1.0 deg banked per draw (braced)
-    "brc_cycles_max":     30,       # spec cap -- interlock trips at 22 (proof)
+    "brc_cycles_max":     30,       # spec cap -- now holds: 88% of proof @30
     "brc_draw_peak_n":    534.0,   # 120 lbf adjustable felt draw
     "brc_stroke_m":       0.470,   # 18.5" power stroke
-    "brc_m_launcher":     7.8,     # system weight kg (image-3)
+    "brc_m_launcher":     16.5,    # system weight kg incl. 9.3 kg bar pack
+                                   # (heavy receiver = better recoil ground)
     "m_stock":            3.40,    # shoulder stock + rail + cheek + pad
     "m_buffer":           1.05,    # hydraulic recoil buffer + lines
     "m_bipod":            1.20,    # bipod + rear monopod + mounts
@@ -502,16 +514,18 @@ BOW_INFO = {
         title="CB-TA34-B braced launcher (ground-mounted accumulator rig)",
         role="crewed launcher; many slow cycles bank energy into the pack",
         operator="single operator on a ground bipod + rear monopod + stock",
-        cycles="spec claims 30 draws; interlock trips at 22 (proof) -- the "
-               "model reports the shortfall instead of honouring the claim",
+        cycles="30 draws bank 3,474 J (109% of the 3200 J claim) at 88% "
+               "of proof -- held by the balanced 24-bar pack",
         felt_draw="534 N peak (120 lbf) -> 107 N hold, 80% let-off, "
                   "adjustable via the gear selector",
         projectile="Ti-6Al-4V dart 230 g, 12x2.5 mm tube, 450 mm, W FOC "
                    "insert 24%, ogive + boat-tail + 4 micro-fins",
-        support="MANDATORY -- sustained recoil 1313 N > 890 N limit; the "
-                "recoil interlock refuses fire without the braced kit",
-        constraints="3200 J claim unreachable (needs ~1.5 L bar vs 0.22 L "
-                    "pack); 476 J banked at fatigue cap",
+        support="MANDATORY -- ~40 N.s recoil impulse (~1.65 kN peak) makes "
+                "the ground brace required; the recoil interlock refuses "
+                "fire without the braced kit",
+        constraints="6x4 d14.5x300 bars (1.19 L): cap runs 924 MPa >800 "
+                    "fatigue (~316k bar life); 5 modules = 25 draws fully "
+                    "fatigue-rated",
         display="same OLED + beeper + stock-mounted status repeater",
         interlocks="all bow interlocks + recoil/mode lock (fires only when "
                    "the brace kit is fitted)",
@@ -883,7 +897,8 @@ def get_config(mode="bow"):
         "let_off": d["let_off"],
         "wall_frac": d["wall_frac"],
         "tor_modules": d["brc_tor_modules"] if braced else d["tor_modules"],
-        "tor_bars_per_mod": d["tor_bars_per_mod"],
+        "tor_bars_per_mod": (d["brc_tor_bars_per_mod"] if braced
+                             else d["tor_bars_per_mod"]),
         "tor_bar_d_m": d["brc_tor_bar_d_m"] if braced else d["tor_bar_d_m"],
         "tor_bar_len_m": d["brc_tor_bar_len_m"] if braced else d["tor_bar_len_m"],
         "teeth_per_draw": d["brc_teeth_per_draw"] if braced else d["tor_teeth_per_draw"],
@@ -1799,19 +1814,29 @@ def build_riser():
     return part
 
 
-def build_module_housing():
-    """Windowed carbon/Ti shell over the torsion pack (front/back frames)."""
+def build_module_housing(cfg=CFG):
+    """Windowed carbon/Ti shell over the torsion pack (front/back frames).
+    Frame extents follow the live pack: the braced 24-bar bay is wider and
+    the 300 mm bars make a taller receiver than the handheld pack."""
     ch = []
-    for zs in (+0.0270, -0.0270):
+    L = cfg["tor_bar_len_m"]
+    bpm = cfg["tor_bars_per_mod"]
+    x_bay = 0.090 + 0.009 if bpm > 2 else 0.036        # outer bar centre
+    hx = x_bay + cfg["tor_bar_d_m"] / 2 + 0.012        # inner clear
+    y_mid = -0.210
+    hy = L / 2 + 0.062                                 # cap over drums/gears
+    zf = 0.0270                                        # frame standoff
+    for zs in (+zf, -zf):
         for sx in (-1.0, 1.0):
-            ch.append(_box(sx * 0.046, -0.210, zs, 0.008, 0.220, 0.006))
-        for yy in (-0.112, -0.308):
-            ch.append(_box(0.0, yy, zs, 0.096, 0.010, 0.006))
-        ch.append(_box(0.0, -0.210, zs, 0.096, 0.008, 0.006))   # mid rib
+            ch.append(_box(sx * hx, y_mid, zs, 0.008, 2 * hy, 0.006))
+        for yy in (y_mid + hy, y_mid - hy):
+            ch.append(_box(0.0, yy, zs, 2 * hx, 0.010, 0.006))
+        ch.append(_box(0.0, y_mid, zs, 2 * hx, 0.008, 0.006))   # mid rib
     # top/bottom caps with bolt rows
-    for yy in (-0.104, -0.316):
-        ch.append(_box(0.0, yy, 0.0, 0.096, 0.008, 0.054))
-        for sx in (-0.036, -0.012, 0.012, 0.036):
+    for yy in (y_mid + hy + 0.008, y_mid - hy - 0.008):
+        ch.append(_box(0.0, yy, 0.0, 2 * hx, 0.008, 0.054))
+        nx = 2 if hx < 0.07 else 5
+        for sx in np.linspace(-(hx - 0.012), hx - 0.012, 2 * nx):
             for zz in (-0.021, 0.021):
                 ch.append(_place(_solid_cylinder(0.0025, 0.0, 0.006, 6),
                                  (sx, yy + (0.006 if yy > -0.2 else -0.006), zz),
@@ -1820,9 +1845,9 @@ def build_module_housing():
     part = Part("housing", "Module housing (carbon/Ti shell)",
                 [Mesh(v, f, C_CARBON, "housing")],
                 ["windowed carbon/Ti shell over the torsion pack",
-                 "front + back frames, six M3 Ti fasteners per side",
+                 "front + back frames, M3 Ti fasteners",
                  "strain-gauge cable glands + service windows",
-                 "4-6 module field-replaceable frame",
+                 "field-replaceable module frame",
                  "clearance 1.5 mm to ratchet gear tips"],
                 explode=(0.0, -0.02, 0.10), group="module_shell")
     return part
@@ -1833,33 +1858,43 @@ def build_torsion_pack(cfg=CFG):
     pawls and strain-gauge pads.  Rebuilt for the braced pack dimensions."""
     ch_bar, ch_gear = [], []
     n_mod = cfg["tor_modules"]
-    xs = np.linspace(-0.036, 0.036, n_mod)
-    zs = (-0.011, 0.011)[:cfg["tor_bars_per_mod"]]
+    bpm = cfg["tor_bars_per_mod"]
+    # module bays along X; each bay holds a row (bow: 2 in Z) or a 2x2 grid
+    # (braced: 4 bars, wider bay pitch for the d14.5 pack)
+    if bpm <= 2:
+        xs = np.linspace(-0.036, 0.036, n_mod)
+        subs = [(0.0, z) for z in (-0.011, 0.011)[:bpm]]
+    else:
+        xs = np.linspace(-0.090, 0.090, n_mod)
+        subs = [(dx, z) for dx in (-0.009, 0.009)
+                for z in (-0.011, 0.011)]
     L = cfg["tor_bar_len_m"]
     r = cfg["tor_bar_d_m"] / 2.0
     y_mid = -0.210
     y0, y1 = y_mid - L / 2.0 - 0.012, y_mid + L / 2.0 + 0.012
     for x in xs:
-        for z in zs:
-            ch_bar.append(_pipe((x, y0, z), (x, y1, z), r, 10))
+        for dx, z in subs:
+            xb = x + dx   # bay centre + bar offset within the bay
+            ch_bar.append(_pipe((xb, y0, z), (xb, y1, z), r, 10))
             # splined drums both ends
             ch_gear.append(_place(_solid_cylinder(0.010, 0.0, 0.014, 12),
-                                  (x, y0 - 0.014, z), (0.0, 1.0, 0.0)))
+                                  (xb, y0 - 0.014, z), (0.0, 1.0, 0.0)))
             ch_gear.append(_place(_solid_cylinder(0.010, 0.0, 0.014, 12),
-                                  (x, y1, z), (0.0, 1.0, 0.0)))
+                                  (xb, y1, z), (0.0, 1.0, 0.0)))
             # ratchet wheel on bottom drum, pinion on top
             ch_gear.append(_place(_gear(0.011, 0.0145, 16, 0.0, 0.007),
-                                  (x, y0 - 0.023, z), (0.0, 1.0, 0.0)))
+                                  (xb, y0 - 0.023, z), (0.0, 1.0, 0.0)))
             ch_gear.append(_place(_gear(0.008, 0.0105, 12, 0.0, 0.006),
-                                  (x, y1 + 0.014, z), (0.0, 1.0, 0.0)))
+                                  (xb, y1 + 0.014, z), (0.0, 1.0, 0.0)))
             # pawl beside each ratchet
-            ch_gear.append(_box(x + 0.016, y0 - 0.020, z, 0.006, 0.014, 0.010))
-    # strain-gauge pads on the middle bars
+            ch_gear.append(_box(xb + 0.016, y0 - 0.020, z, 0.006, 0.014, 0.010))
+    # strain-gauge pads on the middle bays
     for x in (xs[1] if len(xs) > 1 else xs[0], xs[-2] if len(xs) > 1 else xs[0]):
-        for z in zs:
-            ch_gear.append(_box(x + r, y_mid, z, 0.003, 0.012, 0.006))
-    # planetary carrier / torque arm tying the bottom drums
-    ch_gear.append(_box(0.0, y0 - 0.030, 0.0, 0.084, 0.010, 0.040))
+        for dx, z in subs:
+            ch_gear.append(_box(x + dx + r, y_mid, z, 0.003, 0.012, 0.006))
+    # planetary carrier / torque arm spanning the bottom drums
+    span = abs(xs[-1] - xs[0]) + 0.050
+    ch_gear.append(_box(0.0, y0 - 0.030, 0.0, span, 0.010, 0.040))
     ch_gear.append(_place(_gear(0.016, 0.020, 18, 0.0, 0.008),
                           (0.0, y0 - 0.030, 0.0), (0.0, 1.0, 0.0)))
     meshes = []
@@ -1884,8 +1919,8 @@ def build_torsion_pack(cfg=CFG):
                  "encoder x2 on ratchet shafts, 0.1-deg resolution"],
                 explode=(0.10, -0.02, 0.0), critical=True, group="module")
     for x in xs:
-        for z in zs:
-            part.add_capsule((x, y0, z), (x, y1, z), r)
+        for dx, z in subs:
+            part.add_capsule((x + dx, y0, z), (x + dx, y1, z), r)
     return part
 
 
@@ -2253,7 +2288,7 @@ def build_parts(cfg=CFG):
     pose_default = Pose()
     parts = []
     parts.append(build_riser())
-    parts.append(build_module_housing())
+    parts.append(build_module_housing(cfg))
     parts.append(build_torsion_pack(cfg))
     parts.append(build_grip())
     parts.append(build_stabilizer())
@@ -2365,6 +2400,10 @@ def set_config_mode(parts, cfg):
             p.meshes = rebuilt.meshes
             p.specs = rebuilt.specs
             p.capsules = rebuilt.capsules
+        if p.key == "housing":
+            rebuilt = build_module_housing(cfg)
+            p.meshes = rebuilt.meshes
+            p.specs = rebuilt.specs
         if p.group == "brace":
             for m in p.meshes:
                 m.alpha = 255
@@ -2760,8 +2799,8 @@ def report_launch(cfg=None, banked_j=None):
 
 def report_grouping(n=2000, cfg=None, dists=(20.0, 40.0, 60.0, 90.0)):
     cfg = cfg or CFG
-    shot = launch_shot(cfg, pack_energy_j(min(theta_of_cycles(6, cfg), cfg["theta_fat"]), cfg)
-                       if not cfg["braced"] else 150.0)
+    shot = launch_shot(cfg, pack_energy_j(
+        theta_of_cycles(cfg["cycles_max"], cfg), cfg))
     print(_rule())
     print(f" CB-TA34 accuracy Monte-Carlo -- {cfg['mode'].upper()}, "
           f"{n:,} shots per distance")
@@ -2799,8 +2838,8 @@ def report_safety(cfg=None):
     # string
     sf_str = string_safety_factor(cfg)
     print(_fmt("string vs SK99 breaking", f"{sf_str:.1f}x", "OK" if sf_str >= sf_min else "LOW"))
-    # bars at wind limit vs proof
-    th = min(theta_of_cycles(cfg["cycles_max"], cfg), cfg["theta_fat"])
+    # bars at the real wind cap vs proof
+    th = theta_of_cycles(cfg["cycles_max"], cfg)
     tau = bar_shear_pa(th, cfg)
     sf_bar = cfg["tau_proof"] / max(tau, 1.0)
     print(_fmt("bars vs proof @ wind cap", f"{sf_bar:.2f}x",
@@ -2863,11 +2902,10 @@ def report_specs():
     laid out like a product spec page, for both configurations."""
     for cfg in (get_config("bow"), get_config("braced")):
         d = DIMS
-        shot = launch_shot(cfg, pack_energy_j(
-            min(theta_of_cycles(cfg["cycles_max"], cfg), cfg["theta_fat"]), cfg))
+        th_cap = theta_of_cycles(cfg["cycles_max"], cfg)
+        shot = launch_shot(cfg, pack_energy_j(th_cap, cfg))
         lb = shot["loss"]
         rec = recoil_forecast(cfg, shot["e_banked_j"])
-        th_cap = min(theta_of_cycles(cfg["cycles_max"], cfg), cfg["theta_fat"])
         st = pack_stress_status(th_cap, cfg)
         tq_cap = pack_torque_nm(th_cap, cfg)
         tq_pk = pack_torque_nm(cfg["theta_proof"], cfg)
@@ -2898,10 +2936,16 @@ def report_specs():
                    f"({d['draw_len_m']/IN:.0f}\")"))
         print(_fmt("system mass", f"{m_tot:.2f} kg "
                    f"({m_tot/0.4536:.1f} lb)"))
-        print(_fmt("mass budget (core)", "riser %.2f / pack %.2f / limbs %.2f"
-                   " / cams %.2f / string %.2f / acc %.2f kg" % (
-                       d['m_riser'], d['m_module_pack'], d['m_limbs'],
-                       d['m_cams'], d['m_string_cable'], d['m_accessories'])))
+        if cfg["braced"]:
+            m_bars = cfg["pack_vol_m3"] * MATERIALS["maraging"]["rho"]
+            print(_fmt("mass budget (core)", "bars %.1f / receiver, drums, "
+                       "housing, drive & electronics %.1f kg" % (
+                           m_bars, m_tot - m_bars)))
+        else:
+            print(_fmt("mass budget (core)", "riser %.2f / pack %.2f / limbs %.2f"
+                       " / cams %.2f / string %.2f / acc %.2f kg" % (
+                           d['m_riser'], d['m_module_pack'], d['m_limbs'],
+                           d['m_cams'], d['m_string_cable'], d['m_accessories'])))
         if cfg["braced"]:
             print(_fmt("braced kit budget", "stock %.2f / buffer %.2f / "
                        "bipod %.2f kg (total %.2f kg)" % (
@@ -3121,10 +3165,17 @@ def report_feasibility():
                f"(stress {bar_shear_pa(th_x, cfg_x)/1e6:.0f} MPa)"))
     print(_fmt("banked @ fatigue limit", f"{e_pack_x_max:.1f} J"))
     tot_x = e_pack_x_cap + e_draw_x
-    print(_fmt("total vs 3200 J claim", f"{tot_x:.0f} J ({tot_x/32.0:.0f}% of claim)"))
+    print(_fmt("total vs 3200 J claim", f"{tot_x:.0f} J ({tot_x/32.0:.0f}% of claim)",
+               "MET" if tot_x >= DIMS["brc_energy_claim_j"] else "SHORT"))
     vol_needed = 4.0 * cfg_x["G_bar"] * DIMS["brc_energy_claim_j"] / (cfg_x["tau_fat"] ** 2)
-    print(_fmt("bar volume for 3200 J", f"{vol_needed*1e3:.2f} L "
-               f"(pack has {cfg_x['pack_vol_m3']*1e3:.2f} L)", "INFEASIBLE"))
+    tau_cap = bar_shear_pa(th_x, cfg_x)
+    print(_fmt("pack bar volume", f"{cfg_x['pack_vol_m3']*1e3:.2f} L "
+               f"(fatigue-rated claim needs {vol_needed*1e3:.2f} L)",
+               "life-limited" if tau_cap > cfg_x["tau_fat"] else "fatigue-rated"))
+    st_x = pack_stress_status(th_x, cfg_x)
+    print(_fmt("bar stress / life @ cap",
+               f"{tau_cap/1e6:.0f} MPa ({st_x['frac_proof']*100:.0f}% proof), "
+               f"life ~{st_x['life_cycles']:,.0f}"))
     shot_x = launch_shot(cfg_x, e_pack_x_cap)
     rec_x = recoil_forecast(cfg_x, e_pack_x_cap)
     print(_fmt("dart velocity", f"{shot_x['v_ms']:.0f} m/s ({shot_x['v_fps']:.0f} fps)"))
@@ -3137,16 +3188,19 @@ def report_feasibility():
     consistent with a ~70 J banked pack.
   - Torsion-bar energy density is the hard limit: banking more than
     ~65 J needs more bar volume than a handheld riser can carry.
-  - The braced-launcher 3200 J claim is NOT reachable in the envelope:
-    it would need ~1.5 L of maraging bar.  The model caps the pack at
-    the fatigue limit and reports the shortfall honestly.
-  - Cycle counts above the fatigue wind limit trip the interlock; the
-    30-cycle braced spec exceeds the bar capability (proof trips ~cycle
-    %d).  This is surfaced, not hidden.
+  - The braced-launcher 3200 J claim IS reachable -- but only after the
+    pack was balanced to the physics: the concept-art 0.22 L pack could
+    not get there; the engineered 24-bar d14.5 x L300 pack (1.19 L)
+    banks 109%% of the claim at 88%% of proof stress.  The claim is met
+    by sizing the spring, not by relaxing the allowables.
+  - At the 30-cycle cap the bars run above the 800 MPa fatigue rating
+    (924 MPa) -- bar life ~%s cycles, inside the 5k inspection
+    interval; dropping to 5 modules (25 draws) is fully fatigue-rated.
+    The trade is surfaced, not hidden.
   - All load-path members clear the 3x safety-factor rule at peak load.
   A physical build still requires professional FEA, materials testing,
   and legal review.  This twin is an engineering model, not a plan.
-""" % math.ceil(cycles_at_stress(cfg_x['tau_proof'], cfg_x)))
+""" % f"{st_x['life_cycles']:,.0f}")
     print(_rule())
 
 
@@ -3268,9 +3322,11 @@ VERDICT_LINES = [
     ("  Bar volume caps banked energy ~65 J; more", C_TEXT),
     ("  needs a pack a handheld riser can't carry.", C_TEXT),
     ("BRACED LAUNCHER", C_ACCENT),
-    ("  3200 J claim NOT reachable in the envelope", C_TEXT),
-    ("  (needs ~1.5 L of bar).  Model reports the", C_TEXT),
-    ("  shortfall; interlock trips past proof.", C_TEXT),
+    ("  3200 J claim MET by the balanced pack:", C_TEXT),
+    ("  24x d14.5x300 bars (1.19 L) bank 109% of", C_TEXT),
+    ("  claim @88% proof; 0.22 L art-pack could not.", C_TEXT),
+    ("  Bars run 924 MPa >800 fat @cap: ~316k life,", C_TEXT),
+    ("  5 modules = 25 draws fully fatigue-rated.", C_TEXT),
     ("STRUCTURE", C_GOOD),
     ("  All load-path members clear the 3x SF rule", C_TEXT),
     ("  at peak load.  FEA + legal review required", C_TEXT),
@@ -4002,17 +4058,25 @@ def selftest():
     print(_fmt("derived eta", f"{shot['eta']*100:.1f}% "
                f"(m_eq {lb['m_eq']*1e3:.1f} g)"))
 
-    # over-stress trip in braced spec
+    # braced pack at spec cap: balanced pack holds 30 draws inside proof
     accx = Accumulator("braced")
     trips_at = None
     for i in range(accx.cfg["cycles_max"]):
         ok, _ = accx.dry_draw()
         if accx.overstress_trip and trips_at is None:
             trips_at = i + 1
-    assert trips_at is not None and trips_at < accx.cfg["cycles_max"], \
-        "braced spec should trip over-stress before its 30-cycle cap"
-    print(_fmt("braced over-stress trips at", f"cycle {trips_at} "
-               f"(spec wants {accx.cfg['cycles_max']})"))
+    assert trips_at is None, \
+        f"balanced pack should hold the 30-draw cap inside proof (tripped @{trips_at})"
+    stx = pack_stress_status(accx.theta, accx.cfg)
+    assert stx["frac_proof"] < 0.95, "cap should keep >=5% proof margin"
+    assert accx.banked_j() >= DIMS["brc_energy_claim_j"], \
+        "balanced pack should meet the 3200 J claim at the cap"
+    assert accx.cfg["theta_fat"] < accx.theta < accx.cfg["theta_proof"], \
+        "cap should sit above fatigue (life-limited) but under proof"
+    print(_fmt("braced @30 draws", f"{math.degrees(accx.theta):.1f} deg, "
+               f"tau {stx['tau_pa']/1e6:.0f} MPa = {stx['frac_proof']*100:.0f}% "
+               f"proof; banked {accx.banked_j():.0f} J "
+               f"({accx.banked_j()/DIMS['brc_energy_claim_j']*100:.0f}% claim)"))
 
     # decock drains
     acc2 = Accumulator("bow")

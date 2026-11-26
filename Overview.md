@@ -40,15 +40,15 @@ draw's kinetic energy.
 |---|---|---|
 | Role | field bow, shot standing/kneeling/seated | crewed rig on bipod + ground monopod |
 | ATA / brace / stroke | 0.864 / 0.19 / 0.521 m | 0.56 / 0.19 / 0.47 m |
-| Bare mass | 2.15 kg | 7.8 kg launcher (+5.65 kg kit) |
+| Bare mass | 2.15 kg | 16.5 kg launcher (+5.65 kg kit) |
 | Felt draw | 311 N peak, 64 N hold | 534 N peak, 107 N hold |
-| Modules x bars | 4 x 2 (d8 x L80 mm) | 6 x 2 (d12 x L160 mm) |
-| k per bar | 367 N.m/rad | 929 N.m/rad |
+| Modules x bars | 4 x 2 (d8 x L80 mm) | 6 x 4 (d14.5 x L300 mm, 1.19 L) |
+| k per bar | 367 N.m/rad | 1,056 N.m/rad |
 | Cycle cap | 6 (energy-driven) | 30 = 6 modules x 5 cycles each |
-| Trip on proof | advisory margin | cycle 22 -- before the claim's 30 |
+| Stress @ cap | 764 MPa (96% fatigue) | 924 MPa (88% proof, life ~316k) |
 | Projectile | 27 g carbon, spine 340, 11% FOC | 230 g Ti dart, W insert, 24% FOC |
-| Muzzle | 99.6 m/s / 134 J | 71.1 m/s / 581 J |
-| Recoil outcome | 15 lbf peak -- handheld legal | 1,313 N sustained -- brace mandatory |
+| Muzzle | 99.6 m/s / 134 J | 170.5 m/s / 3,342 J |
+| Recoil outcome | 15 lbf peak -- handheld legal | ~40 N.s impulse -- brace mandatory |
 
 ## What is actually modelled
 
@@ -65,6 +65,14 @@ Banked energy is 1/2-k-theta^2 summed over the *enabled* modules; disabling
 a module removes its bars from the pack (graceful degradation), and on the
 launcher lowers the cycle cap (each module accepts a fixed ~5 cycles).
 
+**Pack sizing (the balance that made the 3200 J claim real).** Energy per
+unit bar volume is capped at tau^2/4G, and twist capacity theta = tauL/Gc
+scales with bar length -- so meeting a cycle-count claim at a given energy
+constrains n*d^4/L. The launcher pack is the solution of that constraint:
+6 bays x 4 bars at d14.5 x L300 mm (1.19 L) holds 30 draws x 1.0 deg at
+924 MPa = 88% of proof, banking 3,474 J. The same arithmetic is why the
+handheld pack stays small -- a riser can only carry ~0.03 L of bar.
+
 **Launch.** eta is derived, not assumed: moving-mass equivalent (string
 centre at ~v/2 mean, cables at take-up fraction, limb tips at travel-ratio
 squared x let-off decel) plus hysteresis and cam/pawl friction. Heavier
@@ -76,8 +84,9 @@ dart ~230 g) and checked against shaft ratings.
 **Recoil.** Arrow + moving-mass momentum gives free-recoil energy p^2/2M,
 shoulder impulse, and a buffer-converted peak force checked against the
 handheld limit -- which the user can adjust (100-400 lbf, `[`/`]` keys)
-per the spec's "user-set or weight-based limit". The braced dart's 1,313 N
-sustained is what makes the ground brace mandatory.
+per the spec's "user-set or weight-based limit". The braced dart's ~40 N.s
+recoil impulse (~1.65 kN buffered peak) is what makes the ground brace
+mandatory -- impulse, not sustained force, is the real driver.
 
 **Ballistics.** Point-mass trajectory, quadratic drag at ISA sea level,
 semi-implicit Euler, validated against the drag-free v^2/g limit within
@@ -91,8 +100,10 @@ quadrature sigma and a per-term breakdown.
 
 **Hand shock.** Residual limb + string kinetic energy at brace return (the
 energy the arrow can never take) minus damper/silencer absorption, compared
-against a stiff-hunting-bow reference. Scales with shot energy honestly:
-3.5 J single-draw, 5.7 J at max bank.
+against a stiff-hunting-bow reference (6 J). Scales with shot energy
+honestly: bow 3.5 J single-draw, 5.7 J at max bank; the braced rig carries
+~12.5 J felt -- flagged honestly above the bow reference, where the spec's
+"comparable or lower" wording applies to the handheld machine.
 
 ## Interlocks and failsafes -- all live, all tested
 
@@ -128,12 +139,16 @@ module count, op mode (single-draw / multi-cycle) and a diagnostics line.
 
 - **Handheld claim: holds.** ~1.64x single-draw KE at the 6-draw fatigue
   cap, inside "roughly 1.5-3x" -- with a conventional 70-lbf draw feel.
-- **Braced 3200 J claim: infeasible in the envelope.** tau^2/4G energy
-  density needs ~1.5 L of bar; the pack carries 0.22 L. The report prints
-  the shortfall, not a workaround.
-- **30-cycle braced claim: over-stresses the pack.** The proof trip fires
-  at cycle 22 at the shipped bar sizes; the spec would need bigger bars,
-  more volume, or a lower tau rating to stand.
+- **Braced 3200 J claim: MET -- after engineering the pack.** tau^2/4G is
+  a hard ceiling and the concept-art pack (12 x d12 x 160 mm, 0.22 L)
+  could never reach it. The balanced pack -- 6 bays x 4 bars, d14.5 x
+  300 mm, 1.19 L -- banks 3,474 J (109% of claim) with the 30-draw cap
+  landing at 924 MPa = 88% of proof, no trip. The spring was sized to the
+  claim; the allowables were not touched.
+- **The cap is honestly life-limited.** 924 MPa exceeds the 800 MPa
+  fatigue rating, so bar life at the 30-draw cap is ~316k cycles -- long,
+  inspectable, and reported. Five live modules (25 draws, ~770 MPa) is
+  fully fatigue-rated; the modularity trade is real.
 - **"52.3 FT-LB" display reading: consistent** with ~70 J banked -- the
   model reproduces the concept art's own number class.
 
@@ -148,11 +163,13 @@ braced rig's 0.56 m ATA is real geometry, not a rescaled bow.
 
 ## Verification
 
-`--selftest` builds the model and checks: 18 parts / 6,168 faces / 9
+`--selftest` builds the model and checks: 18 parts / 6,168 faces (bow;
+the balanced braced pack builds ~12.9k faces) / 9
 picking capsules, the draw curve peak + hold + energy, bar stiffness
 k = GJ/L, the 6-cycle spec (12.0 deg wind, 764 MPa, inside fatigue), the
 fire path end-to-end through the real interlock chain, efficiency bounds,
-the braced proof trip at cycle 22, trajectory vs the vacuum limit, CEP
+the balanced braced pack (30 draws = 88% proof, no trip, >=3200 J claim),
+trajectory vs the vacuum limit, CEP
 ordering vs distance, string SF, plus regression asserts for every
 interlock edge ever found: decock-cancels-fire, loaded-draw refusal,
 unarmed release, shear-pin persistence, module scaling/refusal, arrow-mass
